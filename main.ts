@@ -17,9 +17,11 @@ function main(): void {
   }
   mkdirSync("/output", { recursive: true });
   writeFileSync("/output/entry.txt", line, "utf8");
-  // Verify the round-trip: what was written is exactly the gated line.
+  // Verify the round-trip: read the file back and compare it against
+  // the expected line and its exact byte length. Any partial, altered,
+  // or re-encoded write fails loudly instead of passing silently.
   const written = readFileSync("/output/entry.txt", "utf8");
-  if (written !== line) {
+  if (written !== line || Buffer.byteLength(written, "utf8") !== 73) {
     throw new Error("entry.txt round-trip mismatch");
   }
   const words = line.split(/\s+/).filter(Boolean).length;
